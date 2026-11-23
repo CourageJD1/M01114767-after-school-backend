@@ -1,9 +1,21 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const { MongoClient } = require("mongodb");
+
+// Read the MongoDB login details from config.env into process.env.
+// config.env is listed in .gitignore, so the password never goes to GitHub.
+require("dotenv").config({ path: "./config.env" });
 
 // Calls the express function to start a new Express application
 const app = express();
+
+// ---------- Database connection ----------
+// The connection string is built from four separate environment variables
+const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
+            process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+const client = new MongoClient(uri);
+const db = client.db("afterschool");
 
 // ---------- Middleware ----------
 // Middleware runs from top to bottom, in the order it is added with app.use
