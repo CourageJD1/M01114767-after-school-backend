@@ -44,6 +44,14 @@ app.use("/images", function (request, response) {
     response.status(404).send("Image not found!");
 });
 
+// ---------- REST API routes ----------
+
+// GET all lessons
+app.get("/lessons", async function (request, response) {
+    const results = await db.collection("lessons").find({}).toArray();
+    response.json(results);
+});
+
 // Anything that reached this point matched nothing above
 app.use(function (request, response) {
     response.status(404).send("Page not found!");
