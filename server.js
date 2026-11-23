@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 
 // Read the MongoDB login details from config.env into process.env.
 // config.env is listed in .gitignore, so the password never goes to GitHub.
@@ -55,6 +55,14 @@ app.get("/lessons", async function (request, response) {
 // POST a new order
 app.post("/orders", async function (request, response) {
     const result = await db.collection("orders").insertOne(request.body);
+    response.json(result);
+});
+
+// PUT: update any attribute of one lesson to any value
+app.put("/lessons/:id", async function (request, response) {
+    const query = { _id: new ObjectId(request.params.id) };
+    const updates = { $set: request.body };
+    const result = await db.collection("lessons").updateOne(query, updates);
     response.json(result);
 });
 
