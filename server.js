@@ -52,6 +52,12 @@ app.get("/lessons", async function (request, response) {
     response.json(results);
 });
 
+// POST a new order
+app.post("/orders", async function (request, response) {
+    const result = await db.collection("orders").insertOne(request.body);
+    response.json(result);
+});
+
 // Anything that reached this point matched nothing above
 app.use(function (request, response) {
     response.status(404).send("Page not found!");
