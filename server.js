@@ -124,6 +124,25 @@ app.get("/teachers/:id/lessons", async function (request, response) {
     }
 });
 
+// GET how many spaces of one lesson have been bought across all orders
+app.get("/enrolment/:lessonid", async function (request, response) {
+    try {
+        const id = request.params.lessonid;
+        const orders = await db.collection("orders").find({ lessonIDs: id }).toArray();
+        let total = 0;
+        for (const order of orders) {
+            for (const item of order.spacesPerLesson) {
+                if (item.lessonId === id) {
+                    total = total + item.spaces;
+                }
+            }
+        }
+        response.json({ lessonId: id, enrolment: total });
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
+});
+
 // Anything that reached this point matched nothing above
 app.use(function (request, response) {
     response.status(404).send("Page not found!");
