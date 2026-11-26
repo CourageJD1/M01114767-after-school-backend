@@ -48,22 +48,34 @@ app.use("/images", function (request, response) {
 
 // GET all lessons
 app.get("/lessons", async function (request, response) {
-    const results = await db.collection("lessons").find({}).toArray();
-    response.json(results);
+    try {
+        const results = await db.collection("lessons").find({}).toArray();
+        response.json(results);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
 });
 
 // POST a new order
 app.post("/orders", async function (request, response) {
-    const result = await db.collection("orders").insertOne(request.body);
-    response.json(result);
+    try {
+        const result = await db.collection("orders").insertOne(request.body);
+        response.json(result);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
 });
 
 // PUT: update any attribute of one lesson to any value
 app.put("/lessons/:id", async function (request, response) {
-    const query = { _id: new ObjectId(request.params.id) };
-    const updates = { $set: request.body };
-    const result = await db.collection("lessons").updateOne(query, updates);
-    response.json(result);
+    try {
+        const query = { _id: new ObjectId(request.params.id) };
+        const updates = { $set: request.body };
+        const result = await db.collection("lessons").updateOne(query, updates);
+        response.json(result);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
 });
 
 // Anything that reached this point matched nothing above
