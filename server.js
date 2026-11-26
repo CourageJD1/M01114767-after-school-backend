@@ -78,6 +78,25 @@ app.put("/lessons/:id", async function (request, response) {
     }
 });
 
+// GET /search?q=text : lessons where any attribute contains the text
+app.get("/search", async function (request, response) {
+    try {
+        const text = request.query.q || "";
+        const query = {
+            $or: [
+                { topic: { $regex: text, $options: "i" } },
+                { location: { $regex: text, $options: "i" } },
+                { $expr: { $regexMatch: { input: { $toString: "$price" }, regex: text } } },
+                { $expr: { $regexMatch: { input: { $toString: "$space" }, regex: text } } }
+            ]
+        };
+        const results = await db.collection("lessons").find(query).toArray();
+        response.json(results);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
+});
+
 // Anything that reached this point matched nothing above
 app.use(function (request, response) {
     response.status(404).send("Page not found!");
