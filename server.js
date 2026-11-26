@@ -97,6 +97,33 @@ app.get("/search", async function (request, response) {
     }
 });
 
+// GET all teachers
+app.get("/teachers", async function (request, response) {
+    try {
+        const teachers = await db.collection("teachers").find({}).toArray();
+        response.json(teachers);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
+});
+
+// GET the lessons taught by one teacher
+app.get("/teachers/:id/lessons", async function (request, response) {
+    try {
+        const teacher = await db.collection("teachers").findOne({ _id: new ObjectId(request.params.id) });
+        if (!teacher) {
+            return response.status(404).json({ error: "Teacher not found" });
+        }
+        const ids = teacher.lessonIDs.map(function (id) {
+            return new ObjectId(id);
+        });
+        const lessons = await db.collection("lessons").find({ _id: { $in: ids } }).toArray();
+        response.json(lessons);
+    } catch (error) {
+        response.status(500).json({ error: error.message });
+    }
+});
+
 // Anything that reached this point matched nothing above
 app.use(function (request, response) {
     response.status(404).send("Page not found!");
